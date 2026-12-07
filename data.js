@@ -459,6 +459,9 @@ const DATA = {
       title: "CityRush",
       summary: "3D 자동차 추적 · 도망 레이싱 게임",
       cover: "images/covers/cityrush.webp",
+      // 로고가 잘리지 않게 전체를 줄여 넣고, 빈 곳은 그림 바탕과 같은 회색으로 채웁니다
+      coverFit: "contain",
+      coverBg: "#757575",
       detail: [
         {
           title: "작품 소개",

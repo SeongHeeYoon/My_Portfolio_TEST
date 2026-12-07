@@ -1160,12 +1160,12 @@ body.editing [data-edit]:focus{outline:2px solid var(--leaf); background:rgba(21
        2) 없으면 포트폴리오(portfolio)에서 제목이 같은 게임의 표지(cover)를 가져옵니다
        3) 둘 다 없으면 그림 없이 글만 보입니다 */
     function projectThumb(pr) {
-      if (pr.image) { return { src: pr.image, pos: pr.imagePos, fit: pr.imageFit }; }
+      if (pr.image) { return { src: pr.image, pos: pr.imagePos, fit: pr.imageFit, bg: pr.imageBg }; }
       var key = String(pr.title || "").replace(/\s+/g, "").toLowerCase();
       var g = (D.portfolio || []).filter(function (p) {
         return p.cover && String(p.title || "").replace(/\s+/g, "").toLowerCase() === key;
       })[0];
-      return g ? { src: g.cover, pos: g.coverPos, fit: g.coverFit } : null;
+      return g ? { src: g.cover, pos: g.coverPos, fit: g.coverFit, bg: g.coverBg } : null;
     }
 
     /* 프로젝트 — 우측 */
@@ -1188,7 +1188,7 @@ body.editing [data-edit]:focus{outline:2px solid var(--leaf); background:rgba(21
               ? '<div class="card__thumb"><img src="' + esc(th.src) + '" alt="' + esc(pr.title) + ' 이미지" loading="lazy"' +
                 (th.pos || th.fit
                   ? ' style="' + (th.pos ? 'object-position:' + esc(th.pos) + ';' : '') +
-                    (th.fit ? 'object-fit:' + esc(th.fit) + ';background:#000;' : '') + '"'
+                    (th.fit ? 'object-fit:' + esc(th.fit) + ';background:' + esc(th.bg || '#000') + ';' : '') + '"'
                   : '') +
                 ' onerror="this.parentNode.remove()"></div>'
               : '') +
@@ -1264,8 +1264,8 @@ body.editing [data-edit]:focus{outline:2px solid var(--leaf); background:rgba(21
     var layer = document.createElement("div");
     layer.className = "gs__bgimg";
     if (g.cover) { layer.style.backgroundImage = 'url("' + g.cover + '")'; }
-    /* 로고처럼 잘리면 안 되는 그림은 통째로 줄여 검은 바탕 가운데에 둡니다 */
-    if (g.coverFit === "contain") { layer.style.backgroundSize = "contain"; layer.style.backgroundRepeat = "no-repeat"; layer.style.backgroundColor = "#000"; }
+    /* 로고처럼 잘리면 안 되는 그림은 통째로 줄여 바탕(coverBg, 없으면 검은색) 가운데에 둡니다 */
+    if (g.coverFit === "contain") { layer.style.backgroundSize = "contain"; layer.style.backgroundRepeat = "no-repeat"; layer.style.backgroundColor = g.coverBg || "#000"; }
     bg.appendChild(layer);
     void layer.offsetWidth;
     layer.classList.add("on");
@@ -1341,7 +1341,7 @@ body.editing [data-edit]:focus{outline:2px solid var(--leaf); background:rgba(21
             ? '<img src="' + esc(g.cover) + '" alt="" loading="lazy"' +
               (g.coverPos || g.coverFit
                 ? ' style="' + (g.coverPos ? 'object-position:' + esc(g.coverPos) + ';' : '') +
-                  (g.coverFit ? 'object-fit:' + esc(g.coverFit) + ';background:#000;' : '') + '"'
+                  (g.coverFit ? 'object-fit:' + esc(g.coverFit) + ';background:' + esc(g.coverBg || '#000') + ';' : '') + '"'
                 : '') + '>'
             : '<span class="gs__tileph">' + esc(g.title) + '</span>') +
         '</button>';
@@ -1572,7 +1572,7 @@ body.editing [data-edit]:focus{outline:2px solid var(--leaf); background:rgba(21
       thumb.src = item.cover;
       thumb.style.objectPosition = item.coverPos || "";
       thumb.style.objectFit = item.coverFit || "";
-      thumb.style.background = item.coverFit ? "#000" : "";
+      thumb.style.background = item.coverFit ? (item.coverBg || "#000") : "";
     }
     pjRender();
     el("pjModal").hidden = false;

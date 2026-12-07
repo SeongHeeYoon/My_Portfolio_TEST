@@ -30,7 +30,7 @@
 | 캐릭터 그림 | `images/char/*.webp` (크기는 `interview.js` 의 `FRAMES`) |
 | 문 · 책상 · 펜 그림 | `images/door.webp`, `images/desk.webp`, `images/pen.webp` |
 | 방 · 종이 · 태블릿 · 포스트잇 모양 | `interview.css` |
-| 게임 표지 | `images/covers/*.webp` (`data.js` 의 `portfolio` → `cover`, 타일에 보일 부분은 `coverPos`, 예: `"right center"`, 그림 전체를 줄여 보이려면 `coverFit: "contain"`) |
+| 게임 표지 | `images/covers/*.webp` (`data.js` 의 `portfolio` → `cover`, 타일에 보일 부분은 `coverPos`, 예: `"right center"`, 그림 전체를 줄여 보이려면 `coverFit: "contain"`, 이때 빈 곳 색은 `coverBg`, 예: `"#757575"`, 없으면 검은색) |
 
 ## 디자인
 
@@ -49,7 +49,8 @@
 | 파일 | 쓰이는 곳 | 크기 |
 |---|---|---|
 | `images/char/` | 캐릭터 프레임 · 의자 · 클로즈업 · 프로필 아이콘 (Codex 로 생성) | WebP |
-| `images/covers/` | CityRush · MapleFly 표지 (Codex 로 생성한 임시 그림) | 1400×788 |
+| `images/covers/cityrush.webp` | CityRush 로고 (본인 제공, `coverFit: "contain"` + 회색 `coverBg`) | 1688×932 |
+| `images/covers/maplefly.webp` | MapleFly 표지 (Codex 로 생성한 임시 그림) | 1400×788 |
 | `images/covers/bladesteal-logo.webp` | BladeSteal 로고 (본인 제공, `coverFit: "contain"` 으로 잘리지 않게 표시) | 1774×887 |
 | `images/covers/maplepia.webp` | 메이플피아 아카데미 표지 (본인 제공) | 1536×1024 |
 | `images/covers/zerogate.webp` | ZeroGate 표지 (본인 제공) | 1408×1117 |
