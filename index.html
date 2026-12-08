@@ -520,6 +520,21 @@ body{
 }
 .pjfig.is-missing figcaption{display:block; margin:0;}
 
+/* 졸라맨 설명 그림 (@diagram) */
+.pjdiagram svg{
+  width:100%; height:auto; display:block;
+  border:2px solid var(--mist); border-radius:14px; background:#fff;
+}
+/* 글자 크기는 그림 좌표(가로 640) 기준이라 화면에서는 그림 폭에 맞춰 줄어듭니다 */
+.pjdiagram text{font-family:var(--font); font-size:20px; fill:var(--slate);}
+.pjdiagram .dg-label.is-strong{fill:var(--obsidian); font-weight:700;}
+.pjdiagram .dg-label.is-faded{opacity:.6;}
+.pjdiagram .dg-zone{font-size:22px; font-weight:700; fill:var(--obsidian);}
+.pjdiagram .dg-zone.is-enemy{fill:#c0613a;}
+.pjdiagram .dg-vs{font-size:26px; font-weight:700; fill:var(--pebble); letter-spacing:.06em;}
+.pjdiagram .dg-note{font-size:17px; fill:var(--graphite);}
+.pjdiagram .dg-note.is-accent{fill:#c9773f; font-weight:700;}
+
 /* 링크 버튼 */
 .pjlinks{display:flex; flex-wrap:wrap; gap:10px;}
 .pjlink{
@@ -917,6 +932,7 @@ body.editing [data-edit]:focus{outline:2px solid var(--leaf); background:rgba(21
        @video <영상 파일 경로>       → 저장소에 넣은 mp4 / webm 을 직접 재생
                                       (같은 이름의 .webp 가 있으면 첫 화면으로 씁니다)
        @image <이미지 경로>          → 그림
+       @diagram <그림 이름>          → 졸라맨 설명 그림 (아래 DIAGRAMS 에 있는 이름)
        @link  <주소> | <버튼 글자>   → 눌러서 이동하는 버튼 (여러 줄 나열 가능)
      나머지는 일반 문단이며 **문장** 으로 감싸면 강조됩니다.
      ========================================================================= */
@@ -963,6 +979,96 @@ body.editing [data-edit]:focus{outline:2px solid var(--leaf); background:rgba(21
     }).join("");
     return '<div class="pjlinks">' + html + '</div>';
   }
+
+  /* -------------------------------------------------------------------------
+     @diagram <이름> → 졸라맨으로 그린 간단한 설명 그림 (SVG)
+     새 그림은 아래 DIAGRAMS 에 이름을 하나 더 만들면 됩니다.
+     ------------------------------------------------------------------------- */
+  var DG_INK = "#524839", DG_ENEMY = "#c0613a", DG_ACCENT = "#e08a4f";
+  /* 졸라맨 한 명: (x, y) 는 발끝, s 는 크기, dir 은 바라보는 방향(1 = 오른쪽, -1 = 왼쪽) */
+  function dgMan(x, y, s, o) {
+    o = o || {};
+    var d = o.dir || 1, c = o.color || DG_INK;
+    var h = '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"' +
+        (o.faded ? ' opacity=".5"' : '') + '>' +
+      (o.ring
+        ? '<ellipse cx="0" cy="1" rx="36" ry="10" fill="rgba(235,163,112,.25)" stroke="' + DG_ACCENT + '" stroke-width="2.5"/>'
+        : '<ellipse cx="0" cy="1" rx="20" ry="5" fill="rgba(82,72,57,.12)"/>') +
+      '<g fill="none" stroke="' + c + '" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M0 -56 L0 -26 M0 -26 L-11 0 M0 -26 L11 0"/>' +
+        '<path d="M0 -48 L' + (-13 * d) + ' -31"/>' +
+        '<path d="M0 -48 L' + (15 * d) + ' -40 L' + (25 * d) + ' -47"/>' +
+        (o.horns ? '<path d="M-6 -75 L-11 -88 M6 -75 L11 -88"/>' : '') +
+      '</g>' +
+      '<circle cx="0" cy="-67" r="11" fill="#fffdfa" stroke="' + c + '" stroke-width="3.4"/>' +
+      '<circle cx="' + (5 * d) + '" cy="-69" r="1.9" fill="' + c + '"/>' +
+      (o.sword ? '<path d="M' + (25 * d) + ' -47 L' + (46 * d) + ' -78" stroke="' + DG_ACCENT + '" stroke-width="4" stroke-linecap="round"/>' : '') +
+    '</g>';
+    if (o.label) {
+      h += '<text x="' + x + '" y="' + (y + 25) + '" text-anchor="middle" class="dg-label' +
+        (o.strong ? ' is-strong' : '') + (o.faded ? ' is-faded' : '') + '">' + esc(o.label) + '</text>';
+    }
+    return h;
+  }
+  var DIAGRAMS = {
+    /* 전투 방식 — 배치: 적은 왼쪽, 아군은 오른쪽 */
+    "battle-formation": {
+      label: "전투 배치 그림: 적 3명은 왼쪽, 플레이어와 동료 2명은 오른쪽에 서서 서로 마주 봅니다.",
+      w: 640, h: 300,
+      draw: function () {
+        var enemy = { dir: 1, horns: true, color: DG_ENEMY };
+        return '' +
+          '<rect x="16" y="16" width="290" height="226" rx="14" fill="rgba(217,139,95,.08)"/>' +
+          '<rect x="334" y="16" width="290" height="226" rx="14" fill="rgba(82,72,57,.05)"/>' +
+          '<text x="161" y="46" text-anchor="middle" class="dg-zone is-enemy">적 · 왼쪽</text>' +
+          '<text x="479" y="46" text-anchor="middle" class="dg-zone">아군 · 오른쪽</text>' +
+          dgMan(78, 190, 1, Object.assign({ label: "적 1" }, enemy)) +
+          dgMan(161, 190, 1, Object.assign({ label: "적 2" }, enemy)) +
+          dgMan(244, 190, 1, Object.assign({ label: "적 3" }, enemy)) +
+          '<text x="320" y="138" text-anchor="middle" class="dg-vs">VS</text>' +
+          dgMan(396, 190, 1, { dir: -1, sword: true, label: "플레이어", strong: true }) +
+          dgMan(479, 190, 1, { dir: -1, label: "동료 1" }) +
+          dgMan(562, 190, 1, { dir: -1, label: "동료 2" }) +
+          '<path d="M40 274 L594 274" stroke="#cdc5b8" stroke-width="2.5" stroke-linecap="round"/>' +
+          '<path d="M586 267 L598 274 L586 281" fill="none" stroke="#cdc5b8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<rect x="200" y="259" width="240" height="30" rx="15" fill="#fff"/>' +
+          '<text x="320" y="280" text-anchor="middle" class="dg-note">시선 흐름: 왼쪽 → 오른쪽</text>';
+      }
+    },
+    /* 위치와 모션 — 플레이어가 앞, 동료 1 · 2 는 뒤에 나란히 */
+    "battle-position": {
+      label: "위치와 모션 그림: 플레이어가 파티 맨 앞에 서서 제자리에서 공격하고, 동료 1과 동료 2는 플레이어 뒤에 나란히 섭니다. 전투 로그는 왼쪽 위에 있습니다.",
+      w: 640, h: 330,
+      draw: function () {
+        return '' +
+          /* 전투 로그 (임시 위치) */
+          '<rect x="16" y="16" width="190" height="70" rx="10" fill="#faf7f1" stroke="#cdc5b8" stroke-width="2" stroke-dasharray="6 5"/>' +
+          '<text x="32" y="44" class="dg-label is-strong">전투 로그</text>' +
+          '<text x="32" y="70" class="dg-note">왼쪽 위 · 임시 위치</text>' +
+          /* 적 (흐리게) */
+          dgMan(110, 240, 1, { dir: 1, horns: true, color: DG_ENEMY, faded: true, label: "적" }) +
+          /* 동료 1 · 2 : 플레이어 뒤에 나란히 */
+          '<path d="M455 172 L455 268" stroke="#ded8cd" stroke-width="2" stroke-dasharray="4 5"/>' +
+          dgMan(455, 168, .92, { dir: -1, label: "동료 1" }) +
+          dgMan(455, 290, .92, { dir: -1, label: "동료 2" }) +
+          '<text x="505" y="222" class="dg-note">파티에 들어온</text>' +
+          '<text x="505" y="244" class="dg-note">순서대로 배정</text>' +
+          /* 플레이어: 맨 앞, 제자리 공격 모션 */
+          '<path d="M262 128 Q222 172 252 222" fill="none" stroke="' + DG_ACCENT + '" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/>' +
+          '<path d="M243 214 L252 224 L257 211" fill="none" stroke="' + DG_ACCENT + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+          dgMan(310, 236, 1.18, { dir: -1, sword: true, ring: true, label: "플레이어", strong: true }) +
+          '<text x="300" y="112" text-anchor="middle" class="dg-note is-accent">제자리에서 공격 · 기술 모션</text>';
+      }
+    }
+  };
+  function diagramBlock(name) {
+    var dg = DIAGRAMS[name];
+    if (!dg) { return '<p>' + esc("@diagram " + name) + '</p>'; }
+    return '<figure class="pjfig pjdiagram">' +
+      '<svg viewBox="0 0 ' + dg.w + ' ' + dg.h + '" role="img" aria-label="' + esc(dg.label) + '">' +
+      dg.draw() + '</svg></figure>';
+  }
+
   function renderBody(text) {
     var blocks = String(text == null ? "" : text)
       .replace(/\r\n?/g, "\n").split(/\n{2,}/);
@@ -972,6 +1078,7 @@ body.editing [data-edit]:focus{outline:2px solid var(--leaf); background:rgba(21
       var head = t.trim();
       if (/^@video\s+/i.test(head)) { return videoBlock(head.replace(/^@video\s+/i, "").trim()); }
       if (/^@image\s+/i.test(head)) { return imageBlock(head.replace(/^@image\s+/i, "").trim()); }
+      if (/^@diagram\s+/i.test(head)) { return diagramBlock(head.replace(/^@diagram\s+/i, "").trim()); }
       if (/^@link\s+/i.test(head)) {
         return linkBlock(t.split(/\n/).filter(function (l) { return /^@link\s+/i.test(l.trim()); })
           .map(function (l) { return l.trim(); }));
@@ -1541,7 +1648,8 @@ body.editing [data-edit]:focus{outline:2px solid var(--leaf); background:rgba(21
           '<div class="pjpage__empty"><b>내용 준비 중입니다</b>' +
           '점선 칸에 내용을 입력하세요. 문단은 빈 줄로 나누고, ' +
           '<code>**문장**</code> 강조 / <code>@video 주소</code> / ' +
-          '<code>@image 경로</code> / <code>@link 주소 | 글자</code> 를 쓸 수 있습니다.</div>');
+          '<code>@image 경로</code> / <code>@diagram 그림 이름</code> / ' +
+          '<code>@link 주소 | 글자</code> 를 쓸 수 있습니다.</div>');
     } else {
       /* 보기 모드: 영상·이미지·링크를 실제로 렌더링합니다 */
       inner = '<div class="pjpage__body">' + (body ? renderBody(body) : "") + '</div>' +
