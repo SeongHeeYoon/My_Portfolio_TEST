@@ -510,6 +510,8 @@ body{
 
 /* 그림 */
 .pjfig{margin:0;}
+/* 본문 안에서는 그림끼리 붙지 않도록 다른 블록과 같은 간격 */
+.pjpage__body > .pjfig:not(:last-child){margin-bottom:var(--sp-24);}
 .pjfig img{
   width:100%; height:auto; display:block;
   border:2px solid var(--mist); border-radius:14px; background:#fff;
