@@ -525,7 +525,7 @@ const DATA = {
       detail: [
         {
           title: "작품 소개",
-          body: "**AI를 활용한 JRPG 턴제 게임**\n\n메이플월드 공모전 출품작\n\n· 기간: 2026/07 ~ 2026/09\n· 인원: 5명\n· 구분: 공모전\n· 역할: 기획 · 개발",
+          body: "@video https://www.youtube.com/watch?v=3fNTNNMKM6Y\n\n**AI를 활용한 JRPG 턴제 게임**\n\n메이플월드 공모전 출품작\n\n· 기간: 2026/07 ~ 2026/09\n· 인원: 5명\n· 구분: 공모전\n· 역할: 기획 · 개발",
         },
         {
           title: "담당 작업",
