@@ -470,7 +470,7 @@ const DATA = {
         },
         {
           title: "담당 작업",
-          body: "**Project CityRush**\n\nCityRush 에서 아래 작업을 담당하였습니다.\n\n· Real Car Controller (실제 차량 휠) 구현\n· AI Navigation 을 활용한 추적 차량 구현\n· 3D 무료 자동차 에셋을 활용한 코드 적용\n· 탈출을 위한 아이템 및 상호작용 구현\n· 자동차 엑셀 / 브레이크 · 추적 차량 사이렌 사운드 적용\n· 게임 UI 적용, QA 및 버그 수정 등 유지보수",
+          body: "**Project CityRush**\n\nCityRush 에서 아래 작업을 담당하였습니다.\n\n· Real Car Controller (실제 차량 휠) 구현\n· AI Navigation 을 활용한 추적 차량 구현\n· 3D 무료 자동차 에셋을 활용한 코드 적용\n· 탈출을 위한 아이템 및 상호작용 구현\n· 자동차 엑셀 / 브레이크 · 추적 차량 사이렌 사운드 적용\n· 게임 UI 적용, QA 및 버그 수정 등 유지보수\n\n**차량 조작 시스템**\n\n@image images/cityrush/drive-summary.webp\n\n짧고 직관적인 캐주얼 게임이지만 조작과 움직임은 실제 차량을 기반으로 만들었습니다. 조작에 익숙해질수록 결과가 달라지도록 해서, 유저가 금방 질리지 않도록 했습니다.\n\n@image images/cityrush/drive-controls.webp\n\n방향키 상 · 하로 RPM 을 올리고, 방향키 좌 · 우로 앞바퀴 조향각을 바꿉니다. 스페이스바는 브레이크, R 키는 차량 리스폰, ESC 키는 게임 정지와 메뉴 호출, 좌클릭은 UI 버튼 선택입니다.\n\n@image images/cityrush/drive-difference.webp\n\n일반 캐주얼 게임은 바퀴는 움직이지 않고 차체가 앞으로 나아가는 방식입니다. 시티 러쉬는 바퀴가 실제로 회전하며 지면을 밀어내 차량이 앞으로 나아갑니다.\n\n@image images/cityrush/drive-extra.webp\n\n서스펜션 매니저로 차량 동축을 연동하고 관리해 관성에 따른 현실적인 움직임을 만들었습니다. 4개의 바퀴가 모두 회전하는 사륜구동이라 바퀴 한두 개가 작동하지 않아도 차량을 운행할 수 있습니다.\n\n**추적 차량 시스템**\n\n@image images/cityrush/chase-summary.webp\n\n추적 차량은 플레이어의 예상 경로를 쫓아 키 아이템 수집을 방해하고, 충돌로 게임 오버를 일으킵니다. 맵 디자인과 함께 게임 난이도를 조절하고, 아깝다는 생각이 들게 해서 게임 오버 후 다시 시작하도록 유도합니다.\n\n@image images/cityrush/chase-core1.webp\n\n플레이어의 이동 속도와 방향으로 앞으로의 위치를 계산해 길목을 막는 예측 추적 방식을 사용했습니다. 추적 차량은 차체가 앞으로 나아가는 방식이라 플레이어 차량보다 안정적이고, 적게 감속하면서 코너를 돌 수 있습니다.\n\n@image images/cityrush/chase-core2.webp\n\n플레이어와 충돌하면 3초, 플레이어가 R 키로 스폰 지점에 돌아가면 5초 동안 추적을 멈춰 도망칠 기회를 줍니다. 추적 차량이 AI 운전 가능 구역을 5초 이상 벗어나면 처음 스폰 위치로 리스폰합니다.",
         },
         {
           title: "결과 · 회고",
