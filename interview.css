@@ -482,6 +482,7 @@ html, body{height:100%; overflow:hidden;}
 
 /* 본문 글자 · 영상 · 그림 · 버튼을 어두운 화면에 맞게 */
 .tablet .pjpage__title{color:#fff; font-size:24px;}
+.tablet .pjpage__sec--follow{border-top-color:rgba(255,255,255,.16);}
 .tablet .pjpage__title::before{
   content:""; display:inline-block; width:4px; height:.9em; margin-right:12px; vertical-align:-.08em;
   border-radius:2px; background:#19e3ff; box-shadow:0 0 8px rgba(25,227,255,.7);
@@ -798,6 +799,7 @@ body.editing{padding-bottom:0;}
   .tablet .pjtoc[aria-selected="true"]::before{display:none;}
   .tablet .pjmodal__content{padding:20px 18px 24px; border-radius:16px;}
   .tablet .pjpage__title{font-size:20px;}
+  .tablet .pjpage__sec--follow{margin-top:36px; padding-top:28px;}
 
   .sheet .page{padding:26px 20px 36px;}
   .sheet .rescols{grid-template-columns:1fr; gap:36px; margin-top:26px;}

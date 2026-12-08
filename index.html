@@ -469,6 +469,8 @@ body{
   overflow-y:auto; -webkit-overflow-scrolling:touch;
 }
 .pjpage__title{font-size:26px; font-weight:700; letter-spacing:-.02em; margin-bottom:var(--sp-24);}
+/* 한 화면에 이어 붙인 두 번째 항목(예: 담당 작업)은 구분선으로 나눕니다 */
+.pjpage__sec--follow{margin-top:56px; padding-top:40px; border-top:1px solid var(--ash);}
 .pjpage__body > *{margin-bottom:var(--sp-24);}
 .pjpage__body > *:last-child{margin-bottom:0;}
 .pjpage__body p{font-size:16px; line-height:1.9; color:var(--abyssal); max-width:64ch;}
@@ -736,7 +738,7 @@ body.editing [data-edit]:focus{outline:2px solid var(--leaf); background:rgba(21
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap">
 <!-- ?v= 는 고칠 때마다 바꿔 주세요: 브라우저가 예전 파일을 그대로 쓰지 않게 합니다 -->
-<link rel="stylesheet" href="interview.css?v=20261113b">
+<link rel="stylesheet" href="interview.css?v=20261209a">
 </head>
 
 <body>
@@ -903,8 +905,8 @@ body.editing [data-edit]:focus{outline:2px solid var(--leaf); background:rgba(21
 </div>
 
 <!-- 내용은 전부 data.js 에 있습니다. -->
-<script src="data.js?v=20261113b"></script>
-<script src="interview.js?v=20261113b"></script>
+<script src="data.js?v=20261209a"></script>
+<script src="interview.js?v=20261209a"></script>
 <script>
 (function () {
   "use strict";
@@ -1627,20 +1629,40 @@ body.editing [data-edit]:focus{outline:2px solid var(--leaf); background:rgba(21
   var pjTab   = 0;    /* 지금 보고 있는 목차 번호 */
   var pjLastFocus = null;
 
+  /* 목차 묶음: detail 항목에 join: true 가 있으면 바로 앞 항목과 한 화면에 이어서 보여줍니다.
+     (예: '작품 소개' + '담당 작업' 을 버튼 하나로 묶어, 왼쪽 버튼을 누르지 않아도 함께 읽히게) */
+  function pjGroups(pages) {
+    var groups = [];
+    pages.forEach(function (pg, i) {
+      if (pg && pg.join && groups.length) { groups[groups.length - 1].push(i); }
+      else { groups.push([i]); }
+    });
+    return groups;
+  }
+
   function pjRender() {
     var proj = getByPath(D, pjBase) || {};
     var pages = proj.detail || [];
-    var page = pages[pjTab] || {};
+    var groups = pjGroups(pages);
+    if (pjTab >= groups.length) { pjTab = 0; }
 
     /* 좌측 목차 */
-    el("pjToc").innerHTML = pages.map(function (pg, i) {
+    el("pjToc").innerHTML = groups.map(function (g, i) {
       return '<button class="pjtoc" type="button" role="tab" data-tab="' + i + '"' +
              ' aria-selected="' + (i === pjTab ? "true" : "false") + '">' +
-             esc(pg.title) + '</button>';
+             esc(g.map(function (k) { return pages[k].title || ""; }).join(" · ")) + '</button>';
     }).join("");
 
-    /* 우측 내용 */
-    var base = pjBase + ".detail." + pjTab;
+    /* 우측 내용: 묶음 안의 항목을 차례로 이어 붙입니다 */
+    el("pjContent").innerHTML = (groups[pjTab] || []).map(function (k, n) {
+      return pjSection(pages[k] || {}, pjBase + ".detail." + k, n > 0);
+    }).join("");
+    el("pjContent").scrollTop = 0;
+
+    if (editing) { markEditable(true); }
+  }
+
+  function pjSection(page, base, follow) {
     var body = String(page.body || "").trim();
     var inner;
     if (editing) {
@@ -1660,12 +1682,9 @@ body.editing [data-edit]:focus{outline:2px solid var(--leaf); background:rgba(21
           'data.js 의 <code>detail</code> 에서 이 항목의 <code>body</code> 에 내용을 적어주세요. ' +
           '우측 상단 <code>수정</code> 으로 로그인하면 이 창에서 바로 입력할 수도 있습니다.</div>');
     }
-    el("pjContent").innerHTML =
+    return '<section class="pjpage__sec' + (follow ? ' pjpage__sec--follow' : '') + '">' +
       '<h3 class="pjpage__title"' + E(base + ".title") + '>' + esc(page.title || "") + '</h3>' +
-      inner;
-    el("pjContent").scrollTop = 0;
-
-    if (editing) { markEditable(true); }
+      inner + '</section>';
   }
 
   function pjOpen(base) {
@@ -1744,10 +1763,10 @@ body.editing [data-edit]:focus{outline:2px solid var(--leaf); background:rgba(21
     if (e.key !== "ArrowUp" && e.key !== "ArrowDown") { return; }
     /* 본문 안에서는 방향키로 스크롤합니다 */
     if (e.target.closest && e.target.closest("#pjContent")) { return; }
-    var pages = (getByPath(D, pjBase) || {}).detail || [];
-    if (pages.length < 2) { return; }
+    var count = pjGroups((getByPath(D, pjBase) || {}).detail || []).length;
+    if (count < 2) { return; }
     e.preventDefault();
-    pjTab = (pjTab + (e.key === "ArrowDown" ? 1 : -1) + pages.length) % pages.length;
+    pjTab = (pjTab + (e.key === "ArrowDown" ? 1 : -1) + count) % count;
     pjRender();
     var on = el("pjToc").querySelector('[data-tab="' + pjTab + '"]');
     if (on) { on.focus(); }
