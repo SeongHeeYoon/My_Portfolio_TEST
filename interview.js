@@ -245,6 +245,7 @@
   function setState(next) {
     state = next;
     R.scene.setAttribute("data-state", next);
+    R.tap.setAttribute("aria-label", next === "playing" ? "다음 장면 보기" : "다음 문단 보기");
   }
 
   function setDoorGone(gone) {
@@ -393,112 +394,189 @@
 
   /* ---------------------------------------------------------------------
      연출 전체 순서  (시간 단위: 1000 = 1초)
+     연출은 네 단계로 나뉩니다. 연출 중에 화면을 누르면 지금 단계를 끝난
+     모습(end)으로 바로 맞추고 다음 단계를 이어서 재생합니다.
+       ① 문 앞으로 나옴 → ② 의자 옆에서 인사 → ③ 의자에 앉음 → ④ 책상 화면
      --------------------------------------------------------------------- */
+  let playSeq = 0;        /* 연출을 새로 시작하거나 끊을 때마다 바뀝니다 */
+  let stepSkip = false;   /* 화면을 눌러 지금 단계를 건너뛰는 중 */
+
+  function playStages(intro) {
+    return [
+      /* ① 들어오세요 → 문이 열리고 캐릭터가 문 앞으로 걸어 나옵니다 */
+      {
+        run: async function () {
+          R.judgeText.textContent = intro.comeIn || "들어오세요";
+          R.judge.classList.add("on");
+          await wait(650);
+          await all(
+            tween(1000, "inOut", setDoorOpen),
+            camTo("wide", 1300)
+          );
+          pose.op = 1;
+          walkOn("front");
+          await poseTo({ y: FLOOR, s: 1 }, 1300, "linear");
+          walkOff();
+        },
+        end: function () {
+          R.judgeText.textContent = intro.comeIn || "들어오세요";
+          R.judge.classList.add("on");
+          setDoorOpen(1);
+          Object.assign(cam, SHOT.wide(), { tilt: 0 });
+          Object.assign(pose, { x: DOOR_X, y: FLOOR, s: 1, op: 1, squash: 1 });
+          walk.on = false;
+          setFrame("stand", 120);
+        }
+      },
+
+      /* ② 문이 닫히며 사라지고 의자가 생깁니다 → 의자 옆까지 걸어가 인사합니다 */
+      {
+        run: async function () {
+          R.judge.classList.remove("on");
+          await tween(460, "inOut", function (t) { setDoorOpen(1 - t); });
+          setDoorGone(true);
+          await wait(260);
+          R.chair.classList.add("on");
+          await wait(520);
+
+          /* 카메라가 따라가 캐릭터는 늘 가운데 */
+          walkOn("side");
+          await all(poseTo({ x: BESIDE_X }, 1150, "linear"), camTo({ cx: BESIDE_X }, 1150, "linear"));
+          walkOff();
+          await wait(240);
+
+          R.greet.classList.add("on");
+          R.greetText.textContent = "";
+          const typing = typeText(R.greetText, intro.greeting || "", 1250);
+          setFrame("bow", 150);
+          await wait(1150);
+          setFrame("smile", 170);
+          await typing;
+        },
+        end: function () {
+          R.judge.classList.remove("on");
+          setDoorOpen(0);
+          setDoorGone(true);
+          R.chair.classList.add("on");
+          Object.assign(cam, SHOT.wide(), { cx: BESIDE_X, tilt: 0 });
+          Object.assign(pose, { x: BESIDE_X, y: FLOOR, s: 1, op: 1, squash: 1 });
+          walk.on = false;
+          setFrame("smile", 120);
+          R.greetText.textContent = intro.greeting || "";
+          R.greet.classList.add("on");
+        }
+      },
+
+      /* ③ 면접관(보는 사람)의 말: 앉으세요 → 의자 앞으로 가서 앉습니다 */
+      {
+        run: async function () {
+          await wait(1500);   /* 인사말을 읽을 시간 */
+          R.greet.classList.remove("on");
+          setFrame("stand", 170);
+          R.judgeText.textContent = intro.sitDown || "";
+          R.judge.classList.add("on");
+          await wait(850);
+
+          walkOn("side");
+          await all(poseTo({ x: CHAIR_X }, 620, "linear"), camTo({ cx: CHAIR_X }, 620, "linear"));
+          walkOff();
+          await wait(120);
+          await poseTo({ squash: 0.95 }, 110);
+          setFrame("sit", 240);
+          R.chair.classList.add("sat");
+          await poseTo({ squash: 1 }, 240);
+        },
+        end: function () {
+          R.greet.classList.remove("on");
+          R.judgeText.textContent = intro.sitDown || "";
+          R.judge.classList.add("on");
+          Object.assign(cam, SHOT.seat(), { tilt: 0 });
+          Object.assign(pose, { x: CHAIR_X, y: FLOOR, s: 1, op: 1, squash: 1 });
+          walk.on = false;
+          setFrame("sit", 160);
+          R.chair.classList.add("sat");
+        }
+      },
+
+      /* ④ 카메라가 책상 위 이력서를 비추고, 이력서가 올라오며 포스트잇이 붙습니다 */
+      {
+        run: async function () {
+          await wait(620);
+          R.judge.classList.remove("on");
+          await wait(240);
+
+          R.skip.classList.add("off");   /* 이력서가 놓이는 자리와 겹치지 않게 */
+          R.viewer.classList.add("on");
+          R.sheet.classList.add("is-flat");
+          renderSheet(0);
+          await tween(1250, "inOut", function (t) {
+            cam.tilt = 0.56 * t;
+            renderCam();
+            renderDesk(t);
+            renderSheet(t);
+          });
+          await wait(420);
+
+          /* 이력서가 올라오고 카메라도 함께 올라갑니다. 뒤는 흐려집니다 */
+          const camFrom = { cx: cam.cx, cy: cam.cy, z: cam.z };
+          const camEnd = SHOT.final();
+          await tween(1450, "inOut", function (t) {
+            cam.tilt = 0.56 * (1 - t);
+            cam.cx = camFrom.cx + (camEnd.cx - camFrom.cx) * t;
+            cam.cy = camFrom.cy + (camEnd.cy - camFrom.cy) * t;
+            cam.z = camFrom.z + (camEnd.z - camFrom.z) * t;
+            renderCam();
+            renderDesk(1 - 0.8 * t);
+            renderSheet(1 + t);
+            setWorld(7 * t);
+          });
+          R.sheet.classList.remove("is-flat");
+          R.sheet.style.transform = "";
+          R.notes.classList.add("on");
+        },
+        end: function () {
+          R.sheet.classList.remove("is-flat");
+          placeDesk();
+        }
+      }
+    ];
+  }
+
   async function play() {
     if (state !== "door") { return; }
     if (reduced()) { finish(); return; }
     runToken++;
+    const me = ++playSeq;
+    stepSkip = false;
     setState("playing");
-    const intro = opts.intro || {};
     R.hint.classList.add("off");
 
-    try {
-      /* 1) 면접관의 말: 들어오세요 → 문이 열립니다 */
-      R.judgeText.textContent = intro.comeIn || "들어오세요";
-      R.judge.classList.add("on");
-      await wait(650);
-      await all(
-        tween(1000, "inOut", setDoorOpen),
-        camTo("wide", 1300)
-      );
-
-      /* 2) 캐릭터가 문 안쪽에서 앞으로 걸어 나옵니다 */
-      pose.op = 1;
-      walkOn("front");
-      await poseTo({ y: FLOOR, s: 1 }, 1300, "linear");
-      walkOff();
-
-      /* 3) 문이 닫히며 사라지고, 앞에 의자가 생깁니다 */
-      R.judge.classList.remove("on");
-      await tween(460, "inOut", function (t) { setDoorOpen(1 - t); });
-      setDoorGone(true);
-      await wait(260);
-      R.chair.classList.add("on");
-      await wait(520);
-
-      /* 4) 옆으로 돌아 의자 옆까지 걸어갑니다 (카메라가 따라가 캐릭터는 늘 가운데) */
-      walkOn("side");
-      await all(poseTo({ x: BESIDE_X }, 1150, "linear"), camTo({ cx: BESIDE_X }, 1150, "linear"));
-      walkOff();
-      await wait(240);
-
-      /* 5) 인사 + 말풍선 */
-      R.greet.classList.add("on");
-      R.greetText.textContent = "";
-      const typing = typeText(R.greetText, intro.greeting || "", 1250);
-      setFrame("bow", 150);
-      await wait(1150);
-      setFrame("smile", 170);
-      await typing;
-      await wait(1500);
-
-      /* 6) 면접관(보는 사람)의 말: 앉으세요 */
-      R.greet.classList.remove("on");
-      setFrame("stand", 170);
-      R.judgeText.textContent = intro.sitDown || "";
-      R.judge.classList.add("on");
-      await wait(850);
-
-      /* 7) 의자 앞으로 가서 앉습니다 */
-      walkOn("side");
-      await all(poseTo({ x: CHAIR_X }, 620, "linear"), camTo({ cx: CHAIR_X }, 620, "linear"));
-      walkOff();
-      await wait(120);
-      await poseTo({ squash: 0.95 }, 110);
-      setFrame("sit", 240);
-      R.chair.classList.add("sat");
-      await poseTo({ squash: 1 }, 240);
-      await wait(620);
-      R.judge.classList.remove("on");
-      await wait(240);
-
-      /* 8) 카메라가 아래로 내려가 책상 위 이력서를 비춥니다 */
-      R.skip.classList.add("off");   /* 이력서가 놓이는 자리와 겹치지 않게 */
-      R.viewer.classList.add("on");
-      R.sheet.classList.add("is-flat");
-      renderSheet(0);
-      await tween(1250, "inOut", function (t) {
-        cam.tilt = 0.56 * t;
+    const stages = playStages(opts.intro || {});
+    for (let i = 0; i < stages.length; i++) {
+      try {
+        await stages[i].run();
+      } catch (err) {
+        if (err !== SKIPPED) { throw err; }
+        /* 건너뛰기 버튼 · 처음으로 · 바로가기 때문에 끊긴 경우는 여기서 끝냅니다 */
+        if (me !== playSeq || !stepSkip || state !== "playing") { return; }
+        stages[i].end();
         renderCam();
-        renderDesk(t);
-        renderSheet(t);
-      });
-      await wait(420);
-
-      /* 9) 이력서가 올라오고 카메라도 함께 올라갑니다. 뒤는 흐려집니다 */
-      const camFrom = { cx: cam.cx, cy: cam.cy, z: cam.z };
-      const camEnd = SHOT.final();
-      await tween(1450, "inOut", function (t) {
-        cam.tilt = 0.56 * (1 - t);
-        cam.cx = camFrom.cx + (camEnd.cx - camFrom.cx) * t;
-        cam.cy = camFrom.cy + (camEnd.cy - camFrom.cy) * t;
-        cam.z = camFrom.z + (camEnd.z - camFrom.z) * t;
-        renderCam();
-        renderDesk(1 - 0.8 * t);
-        renderSheet(1 + t);
-        setWorld(7 * t);
-      });
-      R.sheet.classList.remove("is-flat");
-      R.sheet.style.transform = "";
-
-      /* 10) 포스트잇이 붙습니다 */
-      R.notes.classList.add("on");
-      setState("desk");
-      opts.onReady && opts.onReady();
-      R.sheetScroll.focus({ preventScroll: true });
-    } catch (err) {
-      if (err !== SKIPPED) { throw err; }
+        renderChar();
+      }
+      stepSkip = false;
+      if (me !== playSeq || state !== "playing") { return; }
     }
+
+    setState("desk");
+    opts.onReady && opts.onReady();
+    R.sheetScroll.focus({ preventScroll: true });
+  }
+
+  /* 연출 중에 화면을 눌렀을 때: 지금 단계를 끝내고 다음 단계로 */
+  function playTap() {
+    if (state !== "playing" || stepSkip) { return; }
+    stepSkip = true;
+    runToken++;   /* 지금 움직이는 것들을 모두 멈춥니다 (다음 화면에서 SKIPPED 로 끝남) */
   }
 
   /* ---------------------------------------------------------------------
@@ -819,8 +897,11 @@
       b.addEventListener("click", function () { opts.onDoc && opts.onDoc(b.getAttribute("data-doc")); });
     });
 
-    /* 자기소개 장면: 화면이나 말풍선을 누르면 진행, 이전 버튼으로 되돌아가기 */
-    R.tap.addEventListener("click", coverTap);
+    /* 첫 연출: 화면 어디든 누르면 한 단계씩 건너뜁니다
+       자기소개 장면: 화면이나 말풍선을 누르면 진행, 이전 버튼으로 되돌아가기 */
+    R.tap.addEventListener("click", function () {
+      if (state === "playing") { playTap(); } else { coverTap(); }
+    });
     let downX = 0, downY = 0;
     R.speech.addEventListener("mousedown", function (e) {
       downX = e.clientX; downY = e.clientY;
@@ -846,9 +927,16 @@
       coverFull();
     });
     document.addEventListener("keydown", function (e) {
-      if (state !== "cover" || e.defaultPrevented) { return; }
+      if ((state !== "cover" && state !== "playing") || e.defaultPrevented) { return; }
       if (e.target.closest && e.target.closest("button, a, input")) { return; }
       if (!$("loginModal").hidden) { return; }
+      if (state === "playing") {
+        if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") {
+          e.preventDefault();
+          playTap();
+        }
+        return;
+      }
       if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") {
         e.preventDefault();
         coverTap();

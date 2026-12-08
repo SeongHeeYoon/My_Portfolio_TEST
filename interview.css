@@ -582,7 +582,8 @@ html, body{height:100%; overflow:hidden;}
   position:absolute; top:0; left:0; right:0; bottom:0; z-index:12;
   display:none; width:100%; cursor:pointer;
 }
-.scene[data-state="cover"] .tap{display:block;}
+.scene[data-state="cover"] .tap,
+.scene[data-state="playing"] .tap{display:block;}   /* 첫 연출: 화면을 누르면 한 단계씩 건너뛰기 */
 .tap:focus-visible{outline:none;}
 
 .speech{
