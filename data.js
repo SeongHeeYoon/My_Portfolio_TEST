@@ -367,6 +367,24 @@ const DATA = {
         "배경음악 담당",
       ],
     },
+    {
+      no: "Project 09",
+      title: "용사는 나아간다",
+      tags: [
+        "2026/11 ~ 2026/12",
+        "인원 1명",
+        "JavaScript",
+        "기획 · 개발 · 출시",
+      ],
+      summary: "Google Play 출시 — 원터치 도트 액션 모바일 게임",
+      points: [
+        "원터치 도트 액션 모바일 게임 기획 — 5개 지역 · 50개 스테이지",
+        "미니게임 45종 · 보스전 5종 기획 및 구현",
+        "AI를 활용한 도트 리소스 · 스토리 장면 제작",
+        "Claude 를 활용한 JavaScript 게임 구현 및 Android 앱 제작",
+        "Google Play 출시 · AdMob 광고 적용 · 업데이트 운영",
+      ],
+    },
   ],
 
   /* ======================================================================
@@ -562,6 +580,28 @@ const DATA = {
         {
           title: "결과 · 회고",
           body: "",
+        },
+      ],
+    },
+    {
+      title: "용사는 나아간다",
+      summary: "Google Play 출시 — 원터치 도트 액션 모바일 게임",
+      cover: "images/covers/yongsa.webp",
+      // 큰 배경에는 스토어 그래픽 이미지(가로 그림)를 씁니다. 표지는 정사각형 앱 아이콘
+      coverWide: "images/covers/yongsa-wide.webp",
+      detail: [
+        {
+          title: "작품 소개",
+          body: "**한 손가락으로 달리고, 베고, 튕겨내는 도트 액션 모험**\n\n· 기간: 2026/11 ~ 2026/12\n· 인원: 1명 (개인 프로젝트)\n· 사용 기술: JavaScript (HTML5 Canvas) · Capacitor · AdMob\n· 플랫폼: Android (Google Play 출시)\n· 역할: 기획 · 개발 · 출시",
+        },
+        {
+          title: "담당 작업",
+          join: true,   // 바로 위 항목과 한 화면에 이어서 보여줍니다
+          body: "**Project 용사는 나아간다**\n\n용사는 나아간다 는 기획부터 개발, 구글 플레이 출시까지 혼자 진행한 모바일 게임입니다.\n\n· 원터치 도트 액션 모바일 게임 기획 — 5개 지역 · 50개 스테이지\n· 미니게임 45종 · 보스전 5종 기획 및 구현\n· AI를 활용한 도트 리소스 · 스토리 장면 제작\n· Claude 를 활용한 JavaScript 게임 구현 및 Android 앱 제작\n· Google Play 출시 · AdMob 광고 적용 · 업데이트 운영\n\n**한 번 누르면 상황에 맞는 행동이 나가는 원터치 액션**\n\n@image images/yongsa/forest-run.webp\n\n용사는 스스로 달리고, 플레이어는 화면을 누르는 타이밍만 정합니다. 앞에 구덩이가 있으면 점프, 몬스터가 있으면 베기, 날아오는 공격은 튕겨내기가 알아서 나가고, 공중에서 한 번 더 누르면 더블 점프입니다. 점프 궤적 위에 보석을 놓아 정확한 타이밍을 노리게 했습니다.\n\n**지역마다 기다리는 보스전**\n\n@image images/yongsa/boss-orc.webp\n\n5개 지역 끝마다 보스가 있습니다. 오크 장군 그로그, 모래의 지배자 세트라, 빙결의 마녀 프리지아, 흑기사 발트로, 그리고 마왕 벨제로스까지 보스마다 공격 패턴이 다르고, 패턴을 읽고 튕겨내기로 반격합니다.\n\n@image images/yongsa/boss-king.webp\n\n**스테이지마다 다른 미니게임 45가지**\n\n@image images/yongsa/mini-vine.webp\n\n스테이지마다 새로운 미니게임을 넣었습니다. 위 화면은 1-2 덩굴 타기로, 끊긴 길을 덩굴을 타고 건너갑니다. 마상 창 시합, 페가수스 비행, 들오리 사냥, 떡메치기, 빙벽 오르기 등 모두 같은 원터치 조작으로 즐길 수 있게 만들었습니다.\n\n**5개 지역 · 50개 스테이지**\n\n@image images/yongsa/world-map.webp\n\n초록 숲 에메랄디아, 작열의 사막 사빌리온, 얼음 설산 노르딘, 불꽃 화산 이그니스, 마계 녹스의 마왕성 5개 지역에 10개씩, 모두 50개 스테이지를 구성했습니다.\n\n**스토리 장면**\n\n@image images/yongsa/story.webp\n\n스테이지 앞뒤로 도트 그림 이야기 장면을 넣어 용사의 여정을 따라가게 했습니다. 배경은 AI 로 그린 그림을 게임 해상도의 도트로 바꿔 쓰고, 용사와 보스는 게임 속 스프라이트를 그대로 올렸습니다.",
+        },
+        {
+          title: "게임 출시",
+          body: "**Google Play 출시**\n\n구글 플레이 스토어에 출시해 누구나 받을 수 있습니다. 한국어 / English 를 지원하고, 무료 게임에 AdMob 광고(보상형 · 전면)를 넣었습니다. 출시 뒤에도 테스터 피드백과 기기별 문제를 고쳐 1.0.6 까지 업데이트했습니다.\n\n@link https://play.google.com/store/apps/details?id=com.The_hero_marches_on.game | Google Play 에서 받기",
         },
       ],
     },

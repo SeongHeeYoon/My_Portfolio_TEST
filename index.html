@@ -738,7 +738,7 @@ body.editing [data-edit]:focus{outline:2px solid var(--leaf); background:rgba(21
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap">
 <!-- ?v= 는 고칠 때마다 바꿔 주세요: 브라우저가 예전 파일을 그대로 쓰지 않게 합니다 -->
-<link rel="stylesheet" href="interview.css?v=20261209b">
+<link rel="stylesheet" href="interview.css?v=20261212a">
 </head>
 
 <body>
@@ -905,8 +905,8 @@ body.editing [data-edit]:focus{outline:2px solid var(--leaf); background:rgba(21
 </div>
 
 <!-- 내용은 전부 data.js 에 있습니다. -->
-<script src="data.js?v=20261209b"></script>
-<script src="interview.js?v=20261209b"></script>
+<script src="data.js?v=20261212a"></script>
+<script src="interview.js?v=20261212a"></script>
 <script>
 (function () {
   "use strict";
@@ -1374,9 +1374,12 @@ body.editing [data-edit]:focus{outline:2px solid var(--leaf); background:rgba(21
     var g = (D.portfolio || [])[i] || {};
     var layer = document.createElement("div");
     layer.className = "gs__bgimg";
-    if (g.cover) { layer.style.backgroundImage = 'url("' + g.cover + '")'; }
+    /* coverWide 가 있으면 큰 배경에는 그 가로 그림을 씁니다 (표지가 작은 아이콘일 때) */
+    var big = g.coverWide || g.cover;
+    if (big) { layer.style.backgroundImage = 'url("' + big + '")'; }
+    if (g.coverWide) { layer.style.imageRendering = "pixelated"; }
     /* 로고처럼 잘리면 안 되는 그림은 통째로 줄여 바탕(coverBg, 없으면 검은색) 가운데에 둡니다 */
-    if (g.coverFit === "contain") { layer.style.backgroundSize = "contain"; layer.style.backgroundRepeat = "no-repeat"; layer.style.backgroundColor = g.coverBg || "#000"; }
+    if (g.coverFit === "contain" && !g.coverWide) { layer.style.backgroundSize = "contain"; layer.style.backgroundRepeat = "no-repeat"; layer.style.backgroundColor = g.coverBg || "#000"; }
     bg.appendChild(layer);
     void layer.offsetWidth;
     layer.classList.add("on");
@@ -1694,7 +1697,8 @@ body.editing [data-edit]:focus{outline:2px solid var(--leaf); background:rgba(21
     pjLastFocus = document.activeElement;
     el("pjTitle").textContent = item.title || "";
     /* 배경과 제목 옆 작은 표지 */
-    el("pjBg").style.backgroundImage = item.cover ? 'url("' + item.cover + '")' : "";
+    var pjBig = item.coverWide || item.cover;
+    el("pjBg").style.backgroundImage = pjBig ? 'url("' + pjBig + '")' : "";
     var thumb = el("pjThumb");
     thumb.hidden = !item.cover;
     if (item.cover) {
